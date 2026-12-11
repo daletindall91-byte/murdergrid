@@ -1,3 +1,4 @@
+import { setRoomColours } from './Board';
 import { buildConfession } from '../engine/confession';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { audio } from '../audio/audio';
@@ -21,6 +22,7 @@ const LOADING_LINES = ['Sketching the floorplan', 'Dragging the furniture about'
 
 export function App() {
   const [settings, setSettings] = useState<Settings>(loadSettings);
+  setRoomColours(settings.roomColours);
   const [profile, setProfile] = useState<Profile>(loadProfile);
   const [screen, setScreen] = useState<Screen>('menu');
   const [modal, setModal] = useState<ModalId>(null);

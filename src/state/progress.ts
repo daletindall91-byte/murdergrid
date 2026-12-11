@@ -11,6 +11,8 @@ export interface Settings {
   showTimer: boolean;
   mistakeCheck: boolean;
   assist: boolean;
+  /** Rooms painted in the colour of the person whose room it is. */
+  roomColours: boolean;
   /** Bumped when a default changes, so saved settings pick up the new default once. */
   settingsRev: number;
   coords: boolean;
@@ -34,6 +36,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showTimer: true,
   mistakeCheck: false,
   assist: true,
+  roomColours: true,
   settingsRev: 1,
   coords: true,
   dyslexic: false,

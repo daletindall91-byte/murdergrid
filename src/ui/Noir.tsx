@@ -45,7 +45,7 @@ export function SceneReport({ p, graphic, statements = 'open' }: { p: Puzzle; gr
         </details>
       )}
       <p className="brief-facts noir-small">
-        <strong>Statements may be lies, but every evidence card is a verified fact.</strong> Bloodstains and debris on the map are atmosphere, not clues.
+        <strong>Statements may be lies, but every evidence card is a verified fact.</strong> Bloodstains and debris on the map are atmosphere, not clues, and a room in someone's colour is only their own room, not where they were.
       </p>
     </div>
   );

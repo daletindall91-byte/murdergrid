@@ -67,7 +67,7 @@ export function Solved({ puzzle: p, elapsed, hints, mistakes, result, reduceMoti
       {phase >= 0 && phase < 3 && (
       <section className={'reveal phase-' + phase} aria-live="polite">
         <div className="reveal-eyebrow">{phase >= 1 ? 'The murderer was…' : 'Case closed'}</div>
-        <div className="reveal-card" style={{ ['--pc' as string]: personColor(p.murderer) }}>
+        <div className="reveal-card" style={{ ['--pc' as string]: personColor(p, p.murderer) }}>
           <div className="spot" />
           <div className="reveal-portrait">
             <Portrait look={m.look} className="portrait" />
@@ -240,7 +240,7 @@ export function Solved({ puzzle: p, elapsed, hints, mistakes, result, reduceMoti
               {steps.map((s, i) => (
                 <li key={i} className={s.person === p.murderer && i === steps.length - 1 ? 'final' : ''}>
                   {s.person !== null && (
-                    <span className="mini-initial" style={{ background: p.people[s.person].victim ? '#5a0f14' : personColor(s.person) }} title={p.people[s.person].name}>
+                    <span className="mini-initial" style={{ background: p.people[s.person].victim ? '#5a0f14' : personColor(p, s.person) }} title={p.people[s.person].name}>
                       {p.people[s.person].initial}
                     </span>
                   )}
@@ -333,7 +333,7 @@ function Finale({ p, steps, reduceMotion, onContinue }: { p: Puzzle; steps: Expl
           <div className="occupants">
             {occupants.map((i) => (
               <div key={i} className={'occupant' + (i === p.victim ? ' victim' : ' killer')}>
-                <span className="occ-face" style={{ ['--pc' as string]: i === p.victim ? '#5a0f14' : personColor(i) }}>
+                <span className="occ-face" style={{ ['--pc' as string]: i === p.victim ? '#5a0f14' : personColor(p, i) }}>
                   <Portrait look={p.people[i].look} victim={i === p.victim} className="portrait" small />
                 </span>
                 <span>
@@ -352,7 +352,7 @@ function Finale({ p, steps, reduceMotion, onContinue }: { p: Puzzle; steps: Expl
         <div className="finale-text">
           <p className="replay-step">
             {cur?.person !== null && cur?.person !== undefined && (
-              <span className="mini-initial" style={{ background: p.people[cur.person].victim ? '#5a0f14' : personColor(cur.person) }}>
+              <span className="mini-initial" style={{ background: p.people[cur.person].victim ? '#5a0f14' : personColor(p, cur.person) }}>
                 {p.people[cur.person].initial}
               </span>
             )}{' '}

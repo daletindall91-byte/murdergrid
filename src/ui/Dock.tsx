@@ -3,10 +3,11 @@ import { audio } from '../audio/audio';
 import { KINDS } from '../engine/catalog';
 import { cardSegs, tagPhrase } from '../engine/clues';
 import { cellName } from '../engine/model';
+import { homes } from '../engine/homes';
 import { theme as getTheme } from '../engine/themes';
 import type { Puzzle } from '../engine/types';
 import { useGame } from '../state/game';
-import { personColor } from './Board';
+import { personColor, ownRoomText } from './Board';
 import { Segs } from './CaseFile';
 import { Icon } from './icons';
 import { Portrait } from '../art/portrait';
@@ -48,7 +49,7 @@ export function HintPanel() {
       </header>
       {hint.stage === 1 && who && h.kind === 'step' && (
         <p className="hint-clue">
-          <span className="mini-initial" style={{ background: who.victim ? '#5a0f14' : personColor(h.clueOf) }}>{who.initial}</span>
+          <span className="mini-initial" style={{ background: who.victim ? '#5a0f14' : personColor(p, h.clueOf) }}>{who.initial}</span>
           <Segs segs={cardSegs(p, who, p.cards[h.clueOf].atoms)} />
         </p>
       )}
@@ -124,6 +125,7 @@ export function InspectCard({ onKey }: { onKey: () => void }) {
         <dt>Room</dt>
         <dd>
           {room.name}
+          {roomOwnerText(p, room.id)}
           {room.tags.length > 0 && <span className="muted small"> ({room.tags.map((t) => tagPhrase(p.theme, t).replace(/^(in |on )/, '')).join(', ')})</span>}
         </dd>
         <dt>Object</dt>
@@ -193,11 +195,12 @@ export function SelectedBar() {
   const at = placements[sel];
   return (
     <div className="sel-bar" aria-live="polite">
-      <span className="sel-face" style={{ ['--pc' as string]: pr.victim ? '#5a0f14' : personColor(sel) }}>
+      <span className="sel-face" style={{ ['--pc' as string]: pr.victim ? '#5a0f14' : personColor(p, sel) }}>
         <Portrait look={pr.look} victim={pr.victim} className="portrait" small />
       </span>
       <div className="sel-text">
         <strong>{pr.name}</strong> <span className="muted small">{at >= 0 ? `at ${cellName(p.cols, at)}` : 'not placed'}</span>
+        {ownRoomText(p, sel) && <span className="muted small"> · own room: {ownRoomText(p, sel)}</span>}
         <div className="sel-clue small">
           <Segs segs={cardSegs(p, pr, p.cards[sel].atoms)} interactive />
         </div>
@@ -266,4 +269,10 @@ export function MapKey() {
       {p.windows.length > 0 && <p className="muted small">Windows are the pale panes set into the outer walls.</p>}
     </div>
   );
+}
+
+function roomOwnerText(p: Puzzle, roomId: number): string {
+  const k = homes(p).roomOwner[roomId];
+  if (k < 0 || !ownRoomText(p, k)) return '';
+  return `, ${p.people[k].name}'s room (${homes(p).colour[k]!.name.toLowerCase()})`;
 }

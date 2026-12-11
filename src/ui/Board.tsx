@@ -9,14 +9,31 @@ import { KINDS } from '../engine/catalog';
 import { shade } from '../engine/furnish';
 import { theme as getTheme } from '../engine/themes';
 import type { Puzzle } from '../engine/types';
+import { homes, NO_ROOM } from '../engine/homes';
 
 export const CELL = 100;
 export const MARGIN = 54;
 
 export const PERSON_COLORS = ['#c0392b', '#2e86c1', '#28b463', '#d68910', '#8e44ad', '#17a589', '#cb4335', '#2471a3', '#b7950b', '#7d3c98', '#148f77', '#ca6f1e', '#5d6d7e', '#a93226', '#1f618d', '#7b7d2a'];
 
-export function personColor(p: number): string {
-  return PERSON_COLORS[p % PERSON_COLORS.length];
+let roomColoursOn = true;
+/** Rooms coloured by owner (Settings). Off brings back one colour per person. */
+export function setRoomColours(on: boolean) {
+  roomColoursOn = on;
+}
+
+/** "Kitchen, yellow" for someone with a room of their own, or null. */
+export function ownRoomText(p: Puzzle, k: number): string | null {
+  if (!roomColoursOn) return null;
+  const h = homes(p);
+  const c = h.colour[k];
+  return c && h.home[k] >= 0 ? `${p.rooms[h.home[k]].name}, ${c.name.toLowerCase()}` : null;
+}
+
+/** A person's colour: their room's colour, or neutral if they have no room of their own. */
+export function personColor(p: Puzzle, k: number): string {
+  if (!roomColoursOn) return PERSON_COLORS[k % PERSON_COLORS.length];
+  return homes(p).colour[k]?.hex ?? NO_ROOM;
 }
 
 interface Seg {
@@ -136,10 +153,12 @@ interface StaticProps {
   highContrast: boolean;
   showLabels: boolean;
   graphic: boolean;
+  roomColours: boolean;
 }
 
-const StaticLayer = memo(function StaticLayer({ puzzle: p, labelUnits, showCoords, highContrast, showLabels, graphic }: StaticProps) {
+const StaticLayer = memo(function StaticLayer({ puzzle: p, labelUnits, showCoords, highContrast, showLabels, graphic, roomColours }: StaticProps) {
   const th = getTheme(p.theme);
+  const own = roomColours ? homes(p) : null;
   const W = p.cols * CELL,
     H = p.rows * CELL;
   const segs = useMemo(() => wallSegments(p), [p]);
@@ -229,6 +248,24 @@ const StaticLayer = memo(function StaticLayer({ puzzle: p, labelUnits, showCoord
             {floorDetails(r.floor, r.tint, r.cells, p.cols, r.id * 31 + p.seed % 997)}
           </g>
         ))}
+        {/* owner colours: a wash over the floor and a painted band inside the walls */}
+        {own &&
+          p.rooms.map((r) => {
+            const k = own.roomOwner[r.id];
+            const c = k >= 0 ? own.colour[k] : null;
+            if (!c) return null;
+            return (
+              <g key={'own' + r.id} pointerEvents="none">
+                <clipPath id={`${pid}-oc${r.id}`}>
+                  <path d={roomPath(p, r.id)} />
+                </clipPath>
+                <path d={roomPath(p, r.id)} fill={c.hex} opacity={highContrast ? 0.16 : 0.26} />
+                <path d={roomOutline(p, r.id)} clipPath={`url(#${pid}-oc${r.id})`} stroke={c.hex} strokeWidth={70} strokeOpacity={0.22} fill="none" />
+                <path d={roomOutline(p, r.id)} clipPath={`url(#${pid}-oc${r.id})`} stroke={c.hex} strokeWidth={36} strokeOpacity={0.85} fill="none" />
+                <path d={roomOutline(p, r.id)} clipPath={`url(#${pid}-oc${r.id})`} stroke="#1d130b" strokeWidth={38} strokeOpacity={0.5} strokeDasharray="2 14" fill="none" />
+              </g>
+            );
+          })}
         {/* bloodstains: atmosphere only, placed from the layout and never from the solution */}
         {graphic && <g pointerEvents="none">{bloodDecals(p)}</g>}
         {/* grid */}
@@ -290,16 +327,28 @@ const StaticLayer = memo(function StaticLayer({ puzzle: p, labelUnits, showCoord
         const spot = labelSpot(p, r.id);
         const cx = ((spot.c0 + spot.c1 + 1) / 2) * CELL;
         const run = (spot.c1 - spot.c0 + 1) * CELL;
+        const k = own ? own.roomOwner[r.id] : -1;
+        const oc = k >= 0 && own ? own.colour[k] : null;
+        const badge = oc ? fs * 1.25 : 0;
         const est = r.name.length * fs * 0.7 + fs * 0.4;
-        const maxW = Math.max(run - 8, 70);
-        const w = Math.min(est, maxW) + fs * 0.9;
+        const maxW = Math.max(run - 8 - badge, 70);
+        const w = Math.min(est, maxW) + fs * 0.9 + badge;
         const squeeze = est > maxW;
         const y = (spot.r + 1) * CELL - fs * 0.8 - 6;
+        const tx = cx + badge / 2;
         return (
           <g key={'l' + r.id} pointerEvents="none">
             <rect x={cx - w / 2 + 2} y={y - fs * 0.78 + 3} width={w} height={fs * 1.5} rx={fs * 0.4} fill="#000" opacity={0.35} />
-            <rect x={cx - w / 2} y={y - fs * 0.78} width={w} height={fs * 1.5} rx={fs * 0.4} fill="#f6efdc" stroke="#2a1d14" strokeWidth={2.4} />
-            <text x={cx} y={y + fs * 0.25} textAnchor="middle" fontSize={fs} fontFamily="'Cormorant Garamond', Georgia, serif" fontWeight={700} fill="#24180f" letterSpacing={0.4} {...(squeeze ? { textLength: w - fs * 0.9, lengthAdjust: 'spacingAndGlyphs' } : {})}>
+            <rect x={cx - w / 2} y={y - fs * 0.78} width={w} height={fs * 1.5} rx={fs * 0.4} fill="#f6efdc" stroke={oc ? oc.hex : '#2a1d14'} strokeWidth={oc ? 4 : 2.4} />
+            {oc && (
+              <g>
+                <circle cx={cx - w / 2 + fs * 0.78} cy={y - fs * 0.03} r={fs * 0.56} fill={oc.hex} stroke="#1d130b" strokeWidth={2} />
+                <text x={cx - w / 2 + fs * 0.78} y={y + fs * 0.22} textAnchor="middle" fontSize={fs * 0.72} fontWeight={800} fill="#fff" stroke="#1d130b" strokeWidth={0.6} fontFamily="'Atkinson Hyperlegible', system-ui, sans-serif">
+                  {p.people[k].initial}
+                </text>
+              </g>
+            )}
+            <text x={tx} y={y + fs * 0.25} textAnchor="middle" fontSize={fs} fontFamily="'Cormorant Garamond', Georgia, serif" fontWeight={700} fill="#24180f" letterSpacing={0.4} {...(squeeze ? { textLength: w - fs * 0.9 - badge, lengthAdjust: 'spacingAndGlyphs' } : {})}>
               {r.name.toUpperCase()}
             </text>
           </g>
@@ -359,7 +408,7 @@ export interface BoardProps {
 
 export function tokenFor(p: Puzzle, person: number, x: number, y: number, size: number, opts: { selected?: boolean; wrong?: boolean; ghost?: boolean; key?: string | number } = {}) {
   const pr = p.people[person];
-  const col = pr.victim ? '#5a0f14' : personColor(person);
+  const col = pr.victim ? '#5a0f14' : personColor(p, person);
   const r = size / 2;
   return (
     <g key={opts.key ?? person} transform={`translate(${x} ${y})`} opacity={opts.ghost ? 0.55 : 1} className="token">
@@ -455,7 +504,7 @@ export function Board(props: BoardProps) {
       <g key={'n' + i} pointerEvents="none">
         <rect x={x + 6} y={y + 6} width={88} height={88} rx={10} fill="#f6efdc" opacity={0.78} />
         {ids.map((k, j) => (
-          <text key={k} x={x + 8 + step * (j % cols) + step / 2} y={y + 8 + step * Math.floor(j / cols) + step * 0.72} textAnchor="middle" fontSize={Math.min(34, step * 0.92)} fontWeight={700} fill={personColor(k)} className="pencil" stroke="#1d130b" strokeWidth={0.5}>
+          <text key={k} x={x + 8 + step * (j % cols) + step / 2} y={y + 8 + step * Math.floor(j / cols) + step * 0.72} textAnchor="middle" fontSize={Math.min(34, step * 0.92)} fontWeight={700} fill={personColor(p, k)} className="pencil" stroke="#1d130b" strokeWidth={0.5}>
             {p.people[k].initial}
           </text>
         ))}
@@ -487,7 +536,7 @@ export function Board(props: BoardProps) {
           <line x1={0} y1={0} x2={0} y2={18} stroke="#f6efdc" strokeOpacity={0.35} strokeWidth={3} />
         </pattern>
       </defs>
-      <StaticLayer puzzle={p} labelUnits={labelUnits} showCoords={showCoords} highContrast={highContrast} showLabels={showLabels} graphic={graphic} />
+      <StaticLayer puzzle={p} labelUnits={labelUnits} showCoords={showCoords} highContrast={highContrast} showLabels={showLabels} graphic={graphic} roomColours={roomColoursOn} />
       {hlRoom !== null && (
         <g pointerEvents="none">
           <path d={p.rooms.filter((r) => r.id !== hlRoom).map((r) => roomPath(p, r.id)).join('')} fill="#000" opacity={0.45} />

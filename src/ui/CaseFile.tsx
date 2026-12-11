@@ -7,7 +7,7 @@ import { Portrait } from '../art/portrait';
 import { useGame } from '../state/game';
 import { audio } from '../audio/audio';
 import { trackDrag } from './drag';
-import { personColor } from './Board';
+import { ownRoomText, personColor } from './Board';
 import { Icon } from './icons';
 import { revealIn } from './scroll';
 import { MapKey } from './Dock';
@@ -139,7 +139,7 @@ function Evidence({ focusPerson }: { focusPerson: number | null }) {
           refs.current[k] = el;
         }}
         className={'clue-card' + (isSel ? ' selected' : '') + (pr.victim ? ' victim' : '') + (struck[ci] ? ' struck' : '') + (focusPerson === k ? ' focus' : '')}
-        style={{ ['--pc' as string]: personColor(k) }}
+        style={{ ['--pc' as string]: personColor(p, k) }}
       >
         <button
           className="card-portrait"
@@ -167,6 +167,7 @@ function Evidence({ focusPerson }: { focusPerson: number | null }) {
           <div className="card-head">
             <span className="card-name">{pr.name}</span>
             <span className="card-role">{pr.victim ? 'The victim' : pr.role}</span>
+            {ownRoomText(p, k) && <span className="card-home" title="Their own room. It says nothing about where they were.">Own room: {ownRoomText(p, k)}</span>}
           </div>
           <p className="clue-text">
             <Segs segs={cardSegs(p, pr, card.atoms)} interactive />
@@ -207,7 +208,7 @@ function Rooms() {
               {r.cells.length} squares{r.tags.length ? ' · ' + r.tags.map(tagLabel).join(', ') : ''}
             </span>
             <span className="room-people">
-              {inside.length === 0 ? <em className="muted">nobody placed</em> : inside.map((i) => <span key={i} className="mini-initial" style={{ background: p.people[i].victim ? '#5a0f14' : personColor(i) }}>{p.people[i].initial}</span>)}
+              {inside.length === 0 ? <em className="muted">nobody placed</em> : inside.map((i) => <span key={i} className="mini-initial" style={{ background: p.people[i].victim ? '#5a0f14' : personColor(p, i) }}>{p.people[i].initial}</span>)}
             </span>
           </button>
         );

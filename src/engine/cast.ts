@@ -1,3 +1,4 @@
+import { clearerName } from './names';
 import { Rng } from './rng';
 import type { Theme } from './themes';
 import type { Person, PortraitLook, Pronoun } from './types';
@@ -82,6 +83,9 @@ export function makeCast(rng: Rng, th: Theme, N: number): Person[] {
   // book-style ordering: alphabetical
   people.sort((a, b) => a.name.localeCompare(b.name));
   people.forEach((p, i) => (p.id = i));
+  // Swap hard-to-read or ambiguous names for clear ones with the same first
+  // letter: no randomness, so initials, order and the puzzle are unchanged.
+  for (const pl of people) pl.name = clearerName(th.id, pl.name);
   return people;
 }
 

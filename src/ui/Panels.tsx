@@ -56,6 +56,7 @@ export function SettingsModal({ settings, update, onClose, onResetProgress, inGa
           <Toggle label="Show timer" on={settings.showTimer} set={(v) => update({ showTimer: v })} />
           <Toggle label="Mistake checking" desc="Flags any placement that contradicts the hidden solution. Each flagged placement counts as a mistake." on={settings.mistakeCheck} set={(v) => update({ mistakeCheck: v })} />
           <Toggle label="Assistance: shade eliminated squares" desc="Automatically shades every row and column already taken by a placed character." on={settings.assist} set={(v) => update({ assist: v })} />
+          <Toggle label="Colour rooms by owner" desc="Rooms that belong to someone, like the cook's kitchen, share that person's colour. It says nothing about where anyone was." on={settings.roomColours} set={(v) => update({ roomColours: v })} />
           <Toggle label="Row & column numbers" on={settings.coords} set={(v) => update({ coords: v })} />
           <Toggle label="Graphic content" desc="Gore, blood on the map, swearing and disturbing detail in scenes, statements and confessions. Turn off for milder wording. The stories stay adult either way." on={settings.gruesome} set={(v) => update({ gruesome: v })} />
         </section>

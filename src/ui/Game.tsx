@@ -5,7 +5,7 @@ import { audio } from '../audio/audio';
 import { theme as getTheme } from '../engine/themes';
 import { useGame, type AccuseFeedback } from '../state/game';
 import type { Settings } from '../state/progress';
-import { personColor } from './Board';
+import { ownRoomText, personColor } from './Board';
 import { BoardView, DragGhost } from './BoardView';
 import { CaseFile, type Tab } from './CaseFile';
 import { useCoach } from './coachStore';
@@ -276,8 +276,8 @@ function CastStrip({ tutorial }: { tutorial: boolean }) {
               aria-selected={sel}
               tabIndex={sel || (selected === null && k === 0) ? 0 : -1}
               className={'cast-chip' + (sel ? ' sel' : '') + (placed ? ' placed' : ' unplaced') + (pr.victim ? ' victim' : '') + (wrong.includes(k) ? ' bad' : '') + (pointTo === k && !sel ? ' pointed' : '')}
-              style={{ ['--pc' as string]: pr.victim ? '#5a0f14' : personColor(k) }}
-              aria-label={`${pr.name}${pr.victim ? ' (victim)' : ''}${sel ? ', selected' : ''}${placed ? ', placed' : ', not placed'}`}
+              style={{ ['--pc' as string]: pr.victim ? '#5a0f14' : personColor(p, k) }}
+              aria-label={`${pr.name}${pr.victim ? ' (victim)' : ''}${ownRoomText(p, k) ? `, own room ${ownRoomText(p, k)}` : ''}${sel ? ', selected' : ''}${placed ? ', placed' : ', not placed'}`}
               title={`${pr.name}, ${pr.victim ? 'the victim' : pr.role}`}
               onPointerDown={(e) => {
                 if (e.button !== 0 && e.pointerType === 'mouse') return;
