@@ -99,3 +99,13 @@ scenery and the procedural character portraits. No image-generation tool was
 used. The renderer maps object kinds to drawing functions in
 `src/art/objects.tsx`, so any kind can be swapped for a bitmap/WebP asset later
 by returning an `<image>` element of the same footprint.
+
+## Hosting on Render
+
+`render.yaml` sets MurderGrid up as a free Render static site.
+
+1. Sign in at https://dashboard.render.com (GitHub sign-in is easiest).
+2. Choose **New → Blueprint** and connect this repository. If it isn't listed, use **Configure account** to give Render access to it.
+3. Click **Apply**. Render runs `npm ci && npm run build` and serves `dist/`.
+
+The site appears at `https://murdergrid.onrender.com` (or a similar name if that one is taken). Every push to `main` redeploys automatically. Offline play and "Add to Home Screen" work there, because it's a normal HTTPS site.
