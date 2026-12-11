@@ -1,3 +1,4 @@
+import { drawObject } from '../art/traced';
 import { useEffect, useMemo, useState } from 'react';
 import { ART } from '../art/objects';
 import { FLOORS } from '../art/floors';
@@ -65,7 +66,7 @@ export function ThemeArt({ id }: { id: string }) {
       <rect width={300} height={160} fill={`url(#${pid})`} />
       {art && k && (
         <g transform={`translate(${150 - w / 2} ${80 - h / 2}) scale(${s})`} filter={`url(#${pid}-sh)`}>
-          {art({ w: k.w, h: k.h, v: 1, acc: th.accent, th: id })}
+          {drawObject(k.art, { w: k.w, h: k.h, v: 1, acc: th.accent, th: id })}
         </g>
       )}
       <rect width={300} height={160} fill={`url(#${pid}-vg)`} />

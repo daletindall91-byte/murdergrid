@@ -1,3 +1,4 @@
+import { drawObject } from '../art/traced';
 import { Fragment, memo, useMemo, type JSX } from 'react';
 import { ART, FABRICS } from '../art/objects';
 import { FLOORS, OUTDOOR_FLOORS } from '../art/floors';
@@ -151,7 +152,7 @@ const StaticLayer = memo(function StaticLayer({ puzzle: p, labelUnits, showCoord
     const dw = o.rot ? o.h : o.w,
       dh = o.rot ? o.w : o.h;
     const acc = o.kind === 'chair' || o.kind === 'armchair' || o.kind === 'sofa' || o.kind === 'bed' || o.kind === 'rug' || o.kind === 'cushion' || o.kind === 'couch' || o.kind === 'tent' ? FABRICS[(o.variant + i) % FABRICS.length] : th.accent;
-    const inner = art({ w: dw, h: dh, v: o.variant + i, acc, th: p.theme });
+    const inner = drawObject(k.art, { w: dw, h: dh, v: o.variant + i, acc, th: p.theme });
     const tx = o.c * CELL,
       ty = o.r * CELL;
     const tr = o.rot ? `translate(${tx + o.w * CELL} ${ty}) rotate(90)` : `translate(${tx} ${ty})`;

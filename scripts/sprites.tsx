@@ -43,4 +43,17 @@ for (let k = 0; k < ps.length; k += PPER) {
   console.log(n, [PW, PH]);
 }
 writeFileSync(`${out}/sheets.json`, JSON.stringify(sheets));
+mkdirSync('art-src/traced', { recursive: true });
+const meta = (k: (typeof kinds)[number], i: number) => {
+  const acc = FAB.has(k.id) ? FABRICS[i % FABRICS.length] : '#b8893a';
+  const mk = (th: string, v = 1) => renderToStaticMarkup(ART[k.art]({ w: k.w, h: k.h, v, acc, th }));
+  const base = mk('victorian');
+  return {
+    // drawn rotated by variant (the sheet shows variant 1, i.e. turned 90 degrees)
+    spun: base.startsWith('<g transform="rotate(90 50 50)">'),
+    // settings where this object is drawn differently: keep the original art there
+    skipThemes: THEMES.map((t) => t.id).filter((t) => mk(t) !== base),
+  };
+};
+writeFileSync('art-src/traced/order.json', JSON.stringify(items.map((it, i) => ({ art: kinds[i].art, w: it.w, h: it.h, ...meta(kinds[i], i) }))));
 writeFileSync(`${out}/names.txt`, 'Left to right, top to bottom.\n\n' + items.map((it, i) => `furniture-${Math.floor(i / PER) + 1}  #${(i % PER) + 1}: ${it.name}`).join('\n') + '\n');

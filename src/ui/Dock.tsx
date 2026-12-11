@@ -1,5 +1,5 @@
+import { drawObject } from '../art/traced';
 import { audio } from '../audio/audio';
-import { ART } from '../art/objects';
 import { KINDS } from '../engine/catalog';
 import { cardSegs, tagPhrase } from '../engine/clues';
 import { cellName } from '../engine/model';
@@ -218,13 +218,12 @@ export function MapKey() {
   const solid = kinds.filter((k) => !k.occupiable);
   const swatch = (id: string) => {
     const k = KINDS[id];
-    const art = ART[k.art];
     const w = k.w, h = k.h;
     const s = Math.max(w, h);
     return (
       <svg viewBox={`-6 -6 ${s * 100 + 12} ${s * 100 + 12}`} width={40} height={40} aria-hidden>
         <rect x={-6} y={-6} width={s * 100 + 12} height={s * 100 + 12} rx={10} fill="#c9b48e" />
-        {art && art({ w, h, v: 1, acc: '#8a2a2a', th: p.theme })}
+        {drawObject(k.art, { w, h, v: 1, acc: '#8a2a2a', th: p.theme })}
       </svg>
     );
   };
