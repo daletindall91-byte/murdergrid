@@ -12,6 +12,7 @@
 
 import { cardSegs } from './clues';
 import { caseWeapon, makeFill, type WeaponKind } from './confession';
+import { AFTER, NIGHT, TIES } from './secrets';
 import { Rng } from './rng';
 import { soften } from './soften';
 export { soften };
@@ -307,26 +308,6 @@ const VICTIM_SECRETS = [
   '{v} was planning to disappear: a ticket, a false passport and a bag of cash were found packed under the bed.',
 ];
 
-const OTHER_SECRETS = [
-  '{m} had been stealing from the accounts for years and had spent the night terrified the police would look at the books.',
-  '{m} had been in bed with {w} that night, and both lied about it to protect a marriage.',
-  '{m} had a criminal record under another name, and was more afraid of being recognised than of being accused.',
-  '{m} had come to steal from {v}, and had the stolen item sewn into the lining of a coat the whole time.',
-  '{m} was carrying a loaded pistol all evening, and had meant to use it on {v} before someone else got there first.',
-  '{m} had been sleeping with {v} for months, and had burned the letters within an hour of the body being found.',
-  '{m} was an addict, and spent the investigation sweating and lying to hide it.',
-  '{m} had already been paid by someone to keep quiet about {v}, and had been quietly hoping {v} would die.',
-  '{m} had forged a document in {vp} name that morning, and was terrified it would surface.',
-  '{m} was a police informer, and had been feeding names to the authorities all along.',
-  '{m} had hit {v} two days earlier, hard enough to leave a mark. That bruise had nothing to do with the murder.',
-  '{m} wasn\'t who {m} claimed to be at all: the real {mr} had died abroad, and {m} had taken their place.',
-  '{m} had written an anonymous threat to {v} the week before. It meant nothing, but it was in {mp} handwriting.',
-  '{m} had been planning to run away with {w}, and the bags were already packed.',
-  '{m} owed {v} a fortune, and the debt died with {vo}. {m} had been trying very hard not to look relieved.',
-  '{m} had poisoned {v} slightly, weeks before, out of spite. Not enough to kill. Just to make {vo} ill.',
-  '{m} had searched the body before raising the alarm, and taken a letter that has never been found.',
-  '{m} had a second family in another town, and was desperate that nobody look too closely at where the money went.',
-];
 
 const ENDINGS: { tone: 'Tragic' | 'Shocking' | 'Unsettling' | 'Bleak'; text: string }[] = [
   { tone: 'Tragic', text: "{m} didn't run. {m} sat on the edge of a chair and cried, and kept saying {vp} name, over and over, long after the handcuffs were on." },
@@ -416,14 +397,36 @@ export function buildEnding(p: Puzzle, graphic = true): Ending {
   };
   const victimSecret = tidy(makeFill({ m, v, w: m, h: m }, room)(rng.pick(VICTIM_SECRETS)));
   const keepers = rng.shuffle([...others]).slice(0, Math.min(3, others.length));
-  const lines = rng.shuffle([...OTHER_SECRETS]);
-  const secrets = keepers.map((i, k) => {
+  const roomOf = (i: number) => p.cells[p.solution[i]].room;
+  const ties = rng.shuffle([...TIES]);
+  const nights = rng.shuffle([...NIGHT]);
+  const afters = rng.shuffle([...AFTER]);
+  const used = new Set<string>();
+  // take the next unused line that works for this person
+  const take = (pool: string[], ok: (t: string) => boolean) => {
+    const t = pool.find((x) => !used.has(x) && ok(x)) ?? pool.find(ok) ?? pool[0];
+    used.add(t);
+    return t;
+  };
+  const secrets = keepers.map((i) => {
     const who = p.people[i];
-    const w = pickOther(i);
-    let text = lines[k % lines.length];
-    // a secret that needs a second person only works with someone else to name
-    if (text.includes('{w}') && w === m && others.length < 2) text = lines.find((t) => !t.includes('{w}'))!;
-    return { person: i, text: tidy(makeFill({ m: who, v, w, h: w }, room)(text)) };
+    const here = p.rooms[roomOf(i)].name;
+    // {w} is never the killer or the victim; "with {w}" needs someone who really shared the room
+    const pool = others.filter((j) => j !== i);
+    const mates = pool.filter((j) => roomOf(j) === roomOf(i));
+    const wAny = pool.length ? p.people[rng.pick(pool)] : null;
+    const wMate = mates.length ? p.people[rng.pick(mates)] : null;
+    const tie = take(ties, (t) => !t.includes('{w') || !!wAny);
+    const night = take(nights, (t) => (t.includes('with {w}') ? !!wMate : !t.includes('{w') || !!wAny));
+    const parts = [tie, night];
+    if (rng.chance(0.6)) parts.push(take(afters, (t) => !t.includes('{w') || !!wAny));
+    const text = parts
+      .map((t) => {
+        const w = t.includes('with {w}') && wMate ? wMate : wAny ?? m;
+        return makeFill({ m: who, v, w, h: m }, room)(withRooms(t, here, room).replace(/\{vs\}/g, `${v.name}'s`));
+      })
+      .join(' ');
+    return { person: i, text: tidy(text) };
   });
   const mCard = segText(p, p.murderer);
   const vCard = segText(p, p.victim);
@@ -441,4 +444,12 @@ export function buildEnding(p: Puzzle, graphic = true): Ending {
     tone: end.tone,
     ending: tidy(makeFill({ m, v, w, h: w }, room)(end.text)),
   };
+}
+
+/** "the {here}" and "the {room}", minding names that already start with "The". */
+function withRooms(t: string, here: string, room: string): string {
+  const the = (name: string) => (/^the /i.test(name) ? name : `the ${name}`);
+  const on = (name: string) => (/deck|street|green|lawn|beach|field|terrace|road|trail|dunes|bank|edge|quarterdeck|forecastle|glacier/i.test(name) ? 'on' : 'in');
+  t = t.replace(/\bin the \{here\}/g, `${on(here)} ${the(here)}`);
+  return t.replace(/the \{here\}/g, the(here)).replace(/the \{room\}/g, the(room)).replace(/\{here\}/g, here);
 }
