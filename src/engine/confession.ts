@@ -103,62 +103,210 @@ const WEAPONS: Record<string, Weapon[]> = {
 interface Motive {
   /** Headline on the motive tag. */
   short: string;
-  /** Backstory. {m} murderer, {v} victim, {mr}/{vr} roles (lower case), {mp}/{vp} possessives, {mo}/{vo} objects. */
-  past: string;
-  /** What happened that night to push them over the edge. */
-  spark: string;
+  /** Backstories (one is picked). {m} murderer, {v} victim, {mr}/{vr} roles (lower case), {mp}/{vp} possessives, {mo}/{vo} objects. */
+  past: string[];
+  /** What happened that night to push them over the edge (one is picked). */
+  spark: string[];
+  /** The killer's handwritten line. Must fit every backstory and spark above. */
+  quotes: string[];
 }
 
 const MOTIVES: Motive[] = [
   {
     short: 'Blackmail',
-    past: 'For two years {v} had been quietly bleeding {m} dry. {v} knew something about {mp} past, something that would have finished {mo} if it ever got out, and the price of silence had gone up every month.',
-    spark: 'That evening {v} asked for more than {m} could ever pay, and smiled while asking.',
+    past: [
+      'For two years {v} had been quietly bleeding {m} dry. {v} knew something about {mp} past, something that would have finished {mo} if it ever got out, and the price of silence had gone up every month.',
+      '{v} had found an old photograph, and the photograph proved exactly where {m} had been on a night {m} had sworn to forget. Since then there had been envelopes: small at first, then not small at all.',
+      'Nobody else knew why {m} had sold the family silver, or why {mp} savings had vanished. {v} knew. {v} had been the one collecting.',
+    ],
+    spark: [
+      'That evening {v} asked for more than {m} could ever pay, and smiled while asking.',
+      'Tonight {v} stopped asking for money and started hinting at telling everyone anyway, just for the fun of watching.',
+      'Over drinks {v} mentioned, very casually, that a copy of everything had been put somewhere safe. Then {v} named a price that would take the rest of {mp} life to pay.',
+    ],
+    quotes: ['Every month {v} wanted more. Well, now {v} has nothing.', 'You don\'t know what {v} had on me. And now you never will.', 'I paid and I paid. This was the last payment.'],
   },
   {
     short: 'An inheritance',
-    past: '{m} had been promised a share of the family fortune since childhood. Then {v} arrived, charming and attentive, and the will was quietly rewritten.',
-    spark: 'Earlier that night {m} saw the new will lying open on a desk. {mp} own name had been crossed out.',
+    past: [
+      '{m} had been promised a share of the family fortune since childhood. Then {v} arrived, charming and attentive, and the will was quietly rewritten.',
+      'Old money has a long memory. {m} had spent twenty years being patient, dutiful and polite, waiting for what was owed. {v} was the only thing standing between {mo} and all of it.',
+      '{v} was next in line, and {m} came straight after. Everyone said so, usually as a joke. {m} had stopped finding it funny a long time ago.',
+    ],
+    spark: [
+      'Earlier that night {m} saw the new will lying open on a desk. {mp} own name had been crossed out.',
+      'At dinner {v} announced plans to give the whole estate away to charity, and raised a glass to it.',
+      'That afternoon a solicitor arrived, and left with a fresh signature and {m}\'s future in his briefcase.',
+    ],
+    quotes: ['That money was promised to me. Promised!', 'The will is still a will. Let\'s see who it favours now.', '{v} would have given it all away. I just got there first.'],
   },
   {
     short: 'A stolen life',
-    past: 'Years ago {v} took credit for work that {m} had really done. Everything {v} had built since, the reputation and the money, had started with that theft.',
-    spark: 'Tonight {v} told the story again in front of everyone, as a funny anecdote, and looked straight at {m} while telling it.',
+    past: [
+      'Years ago {v} took credit for work that {m} had really done. Everything {v} had built since, the reputation and the money, had started with that theft.',
+      '{m} had written the plan, drawn the maps and done the dangerous part. {v} had signed the papers, collected the reward and never once looked back.',
+      'Once, {m} had been the one everybody talked about. Then {v} came along with the same ideas, a better smile and none of the scruples.',
+    ],
+    spark: [
+      'Tonight {v} told the story again in front of everyone, as a funny anecdote, and looked straight at {m} while telling it.',
+      'That evening {v} was given a medal for it. {m} was asked to fetch the drinks.',
+      'When {m} finally asked for some credit, {v} laughed and said nobody would ever believe it.',
+    ],
+    quotes: ['Every success {v} ever had was mine first.', 'Tell everyone the truth now. Tell them it was MY work.', '{v} laughed about it. Laughed. In front of everyone.'],
   },
   {
     short: 'Jealousy',
-    past: '{m} and {v} had once been inseparable. Then {v} fell for someone {m} had loved first and never quite stopped loving.',
-    spark: 'That night {m} overheard {v} laughing about it.',
+    past: [
+      '{m} and {v} had once been inseparable. Then {v} fell for someone {m} had loved first and never quite stopped loving.',
+      'Everyone adored {v}: the easy charm, the luck, the way rooms lit up. {m} had spent years standing in that light and quietly hating it.',
+      '{m} had been engaged once. The engagement ended the week {v} came to stay, and nobody ever explained why.',
+    ],
+    spark: [
+      'That night {m} overheard {v} laughing about it.',
+      'This evening {m} saw a ring on {v}\'s finger that {m} recognised at once.',
+      'Tonight, in front of everyone, {v} took the seat {m} had been saving, and then the hand {m} had hoped to hold.',
+    ],
+    quotes: ['If I couldn\'t have them, {v} wasn\'t going to either.', 'I loved them first. I loved them better.', '{v} took the only thing I ever wanted.'],
   },
   {
     short: 'A secret identity',
-    past: '{m} is not who everyone thinks. The name, the history, even the accent were borrowed years ago to escape something much worse.',
-    spark: 'Over dinner {v} let slip a single detail that only someone from {mp} old life could know, then asked to talk in private.',
+    past: [
+      '{m} is not who everyone thinks. The name, the history, even the accent were borrowed years ago to escape something much worse.',
+      'The real {m} died a long time ago, far from here. The person everyone knows as {m} simply picked up the name and walked into the life.',
+      'There is a warrant, somewhere, with a different name on it and a face that looks a great deal like {m}\'s.',
+    ],
+    spark: [
+      'Over dinner {v} let slip a single detail that only someone from {mp} old life could know, then asked to talk in private.',
+      'That evening {v} called {m} by a name {m} had not heard in fifteen years.',
+      'Tonight {v} showed {m} an old newspaper cutting, folded small, and said nothing at all. {v} didn\'t need to.',
+    ],
+    quotes: ['{v} knew who I really am. Nobody else can know.', 'I buried that name years ago. {v} dug it up.', 'You can call me by my real name now. It doesn\'t matter anymore.'],
   },
   {
     short: 'Money',
-    past: '{m} had been helping {mo}self to {v}\'s money for months, a little at a time, always meaning to put it back.',
-    spark: 'That afternoon {v} announced the accounts would be checked in the morning.',
+    past: [
+      '{m} had been helping {mo}self to {v}\'s money for months, a little at a time, always meaning to put it back.',
+      '{m} owed money to the kind of people who do not send reminders. {v} had money, and had refused, twice, to lend a penny of it.',
+      'The investment {m} had talked {v} into was a fraud. {m} knew it from the start. {v} was only just beginning to suspect.',
+    ],
+    spark: [
+      'That afternoon {v} announced the accounts would be checked in the morning.',
+      'Tonight {v} said, loudly and in front of witnesses, that the lawyers would be sent for first thing.',
+      'At dinner {v} mentioned a new will, and that {m} would not be getting a thing.',
+    ],
+    quotes: ['I was going to pay it all back. Eventually.', 'It was only money. Was it worth dying for? {v} seemed to think so.', 'Morning would have ruined me. So morning never came for {v}.'],
   },
   {
     short: 'Revenge',
-    past: 'Long ago, {v} ruined someone {m} loved: a sister, a father, it hardly matters now. {v} had forgotten all about it. {m} never had.',
-    spark: 'Tonight was the first time in years they were under the same roof. {m} had planned for this.',
+    past: [
+      'Long ago, {v} ruined someone {m} loved: a sister, a father, it hardly matters now. {v} had forgotten all about it. {m} never had.',
+      'There had been a fire, years ago, and someone had locked a door that should have been left open. {m} had always known whose hand it was.',
+      '{v} once sent an innocent person to prison with a few well-chosen lies. That person was {m}\'s brother, and he did not come home.',
+    ],
+    spark: [
+      'Tonight was the first time in years they were under the same roof. {m} had planned for this.',
+      'This evening {v} told the old story as a joke, with no idea who was listening.',
+      'When they were introduced tonight, {v} shook {m}\'s hand and did not recognise {mo} at all.',
+    ],
+    quotes: ['{v} didn\'t even remember. That was the worst part.', 'I waited fifteen years for this night.', 'This was for everything {v} took from my family.'],
   },
   {
     short: 'A broken promise',
-    past: '{v} once swore to {m} that a certain secret would die with {vo}. {m} believed it, and built a whole life on it.',
-    spark: 'That night {v} said {m} should probably hear it first: the secret was going to be told after all.',
+    past: [
+      '{v} once swore to {m} that a certain secret would die with {vo}. {m} believed it, and built a whole life on it.',
+      'Years ago {m} took the blame for something {v} had done, on one condition: that {v} would look after {mp} family. {v} had not kept a single part of the bargain.',
+      '{m} and {v} had made a pact as children, sealed in blood the way children do. {m} had kept it ever since.',
+    ],
+    spark: [
+      'That night {v} said {m} should probably hear it first: the secret was going to be told after all.',
+      'This evening {m} learned that {v} had already broken it, months ago, and simply never mentioned it.',
+      'Tonight {v} laughed and said nobody keeps a promise like that forever.',
+    ],
+    quotes: ['A promise is a promise. I kept mine.', '{v} broke the only promise that mattered.', 'I kept my word for years. {v} couldn\'t keep it for one night.'],
   },
   {
     short: 'A rival claim',
-    past: '{m} and {v} had spent years chasing the same position, and only one of them could have it. Quietly, behind closed doors, {v} had already been chosen.',
-    spark: 'When {v} let the news slip, almost kindly, {m} realised there would be no second chance.',
+    past: [
+      '{m} and {v} had spent years chasing the same position, and only one of them could have it. Quietly, behind closed doors, {v} had already been chosen.',
+      'There was one title, one prize and one place at the top. {m} had sacrificed everything for it. {v} barely seemed to want it.',
+      '{v} had been promoted over {m} three times, each time for reasons nobody would put in writing.',
+    ],
+    spark: [
+      'When {v} let the news slip, almost kindly, {m} realised there would be no second chance.',
+      'Tonight the announcement was made over dinner. Everybody clapped. {m} clapped too.',
+      'This evening {v} offered {m} a job as {vp} assistant, and meant it as a kindness.',
+    ],
+    quotes: ['Only one of us could have it. Now that\'s me.', '{v} was chosen? Funny how that works out.', 'I earned that position. {v} merely inherited it.'],
   },
   {
     short: 'A cover-up',
-    past: '{m} had done something terrible once and got away with it. {v} had been quietly gathering proof.',
-    spark: 'That evening {m} found a letter in {v}\'s handwriting, addressed to the police and ready to post.',
+    past: [
+      '{m} had done something terrible once and got away with it. {v} had been quietly gathering proof.',
+      'There was a body, years ago, that was never found. {m} knew exactly where it was, and lately {v} had been asking the wrong sort of questions.',
+      'An accident, everyone had said at the time. {m} had made very sure everyone said that. {v} had never quite believed it.',
+    ],
+    spark: [
+      'That evening {m} found a letter in {v}\'s handwriting, addressed to the police and ready to post.',
+      'Tonight {v} mentioned, as if in passing, that an old friend from the police would be visiting tomorrow.',
+      'This afternoon {m} found {v} going through {mp} things, holding something that should have been destroyed long ago.',
+    ],
+    quotes: ['{v} was never going to let it go. So I didn\'t either.', 'One terrible thing deserves another, apparently.', 'The truth stays buried. {v} can keep it company.'],
+  },
+  {
+    short: 'An affair',
+    past: [
+      '{m} and {v} had been meeting in secret for almost a year, in borrowed rooms and stolen hours. {m} had risked everything for it.',
+      '{v} had been seeing someone {m} was married to, and had not been especially careful about hiding it.',
+      'Nobody knew about the letters between {m} and {v}. That was the whole point of them.',
+    ],
+    spark: [
+      'Tonight {v} ended it, quite casually, between the soup and the fish.',
+      'That evening {v} threatened to tell everyone unless {m} made a choice by morning.',
+      'This afternoon {m} found a new set of letters, in the same hand, written to somebody else.',
+    ],
+    quotes: ['{v} said it meant nothing. It meant everything to me.', 'Some secrets are worth keeping at any price.', 'I gave up everything for {v}. {v} gave up nothing for me.'],
+  },
+  {
+    short: 'Protecting someone',
+    past: [
+      '{m} would do anything for {mp} child. Everyone knew that. Nobody imagined what "anything" might mean.',
+      '{v} had a hold over someone {m} loved, and was squeezing tighter every week.',
+      '{m} had spent a lifetime keeping a younger sister safe from the world. {v} was the first threat {m} could not simply stand in front of.',
+    ],
+    spark: [
+      'Tonight {v} said that the truth about {m}\'s family would be in every newspaper by the weekend.',
+      'This evening {m} found out what {v} had really been doing to the person {m} loved most.',
+      'At dinner {v} made a joke about it. Only {m} understood the threat underneath.',
+    ],
+    quotes: ['I did it for them. I would do it again.', 'Nobody threatens my family. Nobody.', 'Write down that I did it alone. They knew nothing.'],
+  },
+  {
+    short: 'A gambling debt',
+    past: [
+      '{m} had lost at cards to {v}: badly, publicly and more than once. The debt had grown teeth.',
+      '{v} held a stack of signed IOUs in {m}\'s handwriting, enough to ruin {mo} several times over.',
+      'It started as a friendly game. By the end of the season {m} owed {v} the house, the horses and very nearly the clothes {m} stood up in.',
+    ],
+    spark: [
+      'Tonight {v} called in every debt at once, with a smile and a deadline of midnight.',
+      'This evening {v} began reading the IOUs aloud to the other guests, as after-dinner entertainment.',
+      'That night {v} offered to forget the whole thing in exchange for something {m} would never give.',
+    ],
+    quotes: ['The house always wins. Not tonight.', 'I settled my debts. All of them.', '{v} wanted paying. I paid in full.'],
+  },
+  {
+    short: 'A rejected love',
+    past: [
+      '{m} had loved {v} for years, quietly and patiently, in all the small ways {v} never noticed.',
+      'Once, long ago, {v} had made promises to {m}. {m} had planned an entire life around them.',
+      '{m} had written {v} a hundred letters over the years and sent exactly none of them, until last week.',
+    ],
+    spark: [
+      'Tonight {m} finally said so. {v} laughed, and not unkindly, which somehow made it worse.',
+      'That evening {v} handed the letter back unopened and said they could still be friends.',
+      'This evening {v} announced an engagement to somebody else, and asked {m} to be the first to raise a glass.',
+    ],
+    quotes: ['If I couldn\'t have {v}, then nobody could.', '{v} never even saw me. Not once.', 'I only ever wanted {v} to look at me.'],
   },
 ];
 
@@ -218,23 +366,27 @@ const DETAIL: Record<string, [gore: string, quote: string]> = {
 };
 
 /** Lines the killer says about why. */
-const MOTIVE_QUOTES: Record<string, string[]> = {
-  Blackmail: ['Two years of paying for {v}\'s silence. This was cheaper.', 'Every month {v} wanted more. Well, now {v} has nothing.', 'You don\'t know what {v} had on me. And now you never will.'],
-  'An inheritance': ['That money was promised to me. Promised!', 'The will is still a will. Let\'s see who it favours now.', '{v} charmed {vp} way into my inheritance. I found a quicker way out.'],
-  'A stolen life': ['Every success {v} ever had was mine first.', 'Tell everyone the truth now. Tell them it was MY work.', '{v} laughed about it. Laughed. In front of everyone.'],
-  Jealousy: ['If I couldn\'t have them, {v} wasn\'t going to either.', 'I loved them first. I loved them better.', '{v} took the only thing I ever wanted.'],
-  'A secret identity': ['{v} knew who I really am. Nobody else can know.', 'I buried that name years ago. {v} dug it up.', 'You can call me by my real name now. It doesn\'t matter anymore.'],
-  Money: ['I was going to pay it all back. Eventually.', 'The accounts would have shown everything. So {v} had to go.', 'It was only money. Was it worth dying for? {v} seemed to think so.'],
-  Revenge: ['{v} didn\'t even remember. That was the worst part.', 'I waited fifteen years for this night.', 'This was for everything {v} took from my family.'],
-  'A broken promise': ['{v} swore the secret would die with {vo}. I just held {vo} to it.', 'A promise is a promise. I kept mine.', '{v} broke the only promise that mattered.'],
-  'A rival claim': ['Only one of us could have it. Now that\'s me.', '{v} was chosen? Funny how that works out.', 'I earned that position. {v} merely inherited it.'],
-  'A cover-up': ['{v} had the letter ready to post. I couldn\'t let it go.', 'One terrible thing deserves another, apparently.', 'The police will never read that letter now. I burned it.'],
-};
+/** How the killer got the victim alone. {m} murderer, {v} victim, {room} the scene. */
+const APPROACHES = [
+  '{m} waited until {v} was alone in the {room}, made sure nobody else was about, then slipped in after {vo}.',
+  '{m} found {v} alone in the {room} a little after eleven, and checked twice that nobody was coming.',
+  '{m} asked {v} to meet in the {room}, somewhere they could talk without being overheard. {v} came alone, exactly as asked.',
+  'While the others were busy elsewhere, {m} followed {v} into the {room} without a sound.',
+  '{v} had gone to the {room} to be alone for a while. {m} gave it ten minutes, then followed.',
+  '{m} was already waiting in the {room} when {v} arrived, standing very still in the shadows.',
+  'Long after everyone else had gone quiet, {m} heard {v} moving about in the {room}, and went to see.',
+  '{m} invented an excuse to fetch something from the {room}, knowing exactly who would be there.',
+];
 
 const SLIPS = [
   'In the end it was simple. Everyone else could account for where they stood, and once they were all in place, {m} was the only person left who could have been alone with {v}.',
   'The alibi was good, but it depended on nobody checking where everyone else had been. Put the others in their places and there was only one square left for {m}: right beside the victim.',
   '{m} had been careful about the weapon. Not so careful about where {mp} own feet were, and the statements put {mo} alone with {v} and nobody else.',
+  'It was the timing that did it. Every other guest was somewhere else, and somebody could vouch for each of them. Nobody could vouch for {m}.',
+  '{m} had a story ready, and told it well. But a story has to put you somewhere, and every other place in the house was already taken.',
+  'The evidence never pointed at {m} directly. It pointed at everyone else, one by one, until {m} was the only person left in the room with {v}.',
+  '{m} almost got away with it. Almost. But two people cannot be alone in a room, and once the others were placed, the room held {v} and {m} and nobody else.',
+  'Nobody saw {m} do it. Nobody needed to. When all the evidence was laid out, only one person could have been with {v} at the end, and it was {m}.',
 ];
 
 export interface Confession {
@@ -246,12 +398,18 @@ export interface Confession {
 }
 
 export function buildConfession(p: Puzzle, gruesome = true): Confession {
-  const rng = new Rng((p.seed ^ 0x0c0ffee) >>> 0);
+  // the story depends on the case (seed and setting), so a shared case code tells the same story
+  let h = 0x0c0ffee;
+  for (const ch of p.theme) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0;
+  const rng = new Rng((p.seed ^ h) >>> 0);
   const m = p.people[p.murderer];
   const v = p.people[p.victim];
   const room = p.rooms[p.cells[p.solution[p.victim]].room].name;
   const weapon = rng.pick([...(WEAPONS[p.theme] ?? []), ...(WEAPONS[p.theme] ?? []), ...COMMON]);
   const motive = rng.pick(MOTIVES);
+  const past = rng.pick(motive.past);
+  const spark = rng.pick(motive.spark);
+  const approach = rng.pick(APPROACHES);
   const fill = (s: string) =>
     s
       .replace(/\{m\}/g, m.name)
@@ -269,8 +427,8 @@ export function buildConfession(p: Puzzle, gruesome = true): Confession {
   const [gore, weaponQuote] = DETAIL[weapon.name] ?? ['', ''];
   const night = fill(
     gruesome && gore
-      ? `${m.name} waited until ${v.name} was alone in the ${room}, made sure nobody else was about, then slipped in after ${v.name}. ${m.name} ${weapon.act}. ${gore}`
-      : `${m.name} waited until ${v.name} was alone in the ${room}, made sure nobody else was about, then slipped in after ${v.name}. There was no struggle to speak of. ${m.name} ${weapon.act}, and it was over in moments.`,
+      ? `${approach} ${m.name} ${weapon.act}. ${gore}`
+      : `${approach} There was no struggle to speak of. ${m.name} ${weapon.act}, and it was over in moments.`,
   );
   const itemName = /^(A|An) /.test(weapon.name) ? weapon.name.replace(/^(A|An) /, 'The ') : 'The ' + weapon.name[0].toLowerCase() + weapon.name.slice(1);
   const found = /^[A-Z]/.test(weapon.found) ? weapon.found : `${itemName} turned up later, ${weapon.found}.`;
@@ -279,8 +437,8 @@ export function buildConfession(p: Puzzle, gruesome = true): Confession {
     weapon: weapon.name,
     weaponFound: weapon.found,
     motive: motive.short,
-    paragraphs: [fill(motive.past), fill(motive.spark) + ' ' + night, after],
+    paragraphs: [fill(past), fill(spark) + ' ' + night, after],
     // what the killer says comes from this case's own motive and weapon
-    quote: fill(rng.pick([...(MOTIVE_QUOTES[motive.short] ?? []), ...(weaponQuote ? [weaponQuote, weaponQuote] : [])])),
+    quote: fill(rng.pick([...motive.quotes, ...(weaponQuote ? [weaponQuote, weaponQuote] : [])])),
   };
 }
