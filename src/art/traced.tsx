@@ -17,9 +17,12 @@ interface Traced {
 }
 const TRACED = data as Record<string, Traced>;
 
+/** Objects whose trace didn't read clearly (the cart lost its wheels): these use the drawn art. */
+const DRAWN = new Set(['cart']);
+
 function traced(art: string, c: ArtCtx): JSX.Element | null {
   const t = TRACED[art];
-  if (!t || t.skip.includes(c.th)) return null;
+  if (!t || DRAWN.has(art) || t.skip.includes(c.th)) return null;
   const turned = t.w !== t.h && c.w === t.h && c.h === t.w;
   if (!turned && (c.w !== t.w || c.h !== t.h)) return null;
   let el = <g dangerouslySetInnerHTML={{ __html: t.svg }} />;

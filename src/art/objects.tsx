@@ -473,18 +473,52 @@ const haybale: Art = ({ v }) =>
     </g>,
   );
 
-const cart: Art = ({ w }) => {
+const cart: Art = ({ w, v }) => {
   const W = w * 100;
+  const wood = pick(WOOD, v);
+  const x0 = 46,
+    x1 = W - 10; // bed, with the shafts sticking out to the left
+  const ax = (x0 + x1) / 2 + 6; // axle
+  const wheel = (cy: number) => (
+    <g>
+      <ellipse cx={ax + 2} cy={cy + 3} rx={19} ry={17} fill="#000" opacity={0.25} />
+      <circle cx={ax} cy={cy} r={17} fill="#3a2a1c" {...s} />
+      <circle cx={ax} cy={cy} r={13} fill="none" stroke="#7a5a3a" strokeWidth={3} />
+      {Array.from({ length: 8 }, (_, i) => {
+        const a = (i / 8) * Math.PI * 2;
+        return <line key={i} x1={ax} y1={cy} x2={ax + 12 * Math.cos(a)} y2={cy + 12 * Math.sin(a)} stroke="#a07a4c" strokeWidth={2.2} />;
+      })}
+      <circle cx={ax} cy={cy} r={4.5} fill="#5c5650" stroke={OL} strokeWidth={1.2} />
+      <circle cx={ax} cy={cy} r={17} fill="none" stroke="#2a2a2a" strokeWidth={2.4} />
+    </g>
+  );
   return (
     <g>
-      <rect x={30} y={8} width={14} height={84} rx={4} fill="#4a3424" {...s} />
-      <rect x={W - 44} y={8} width={14} height={84} rx={4} fill="#4a3424" {...s} />
-      <rect x={16} y={22} width={W - 32} height={56} rx={4} fill="#a8743f" {...s} />
-      {[36, 50, 64].map((y) => (
-        <line key={y} x1={18} y1={y} x2={W - 18} y2={y} stroke={OL} strokeOpacity={0.35} strokeWidth={1.6} />
+      {/* shafts and crossbar for the horse or the person pulling it */}
+      <path d={`M${x0 + 4} 36 L6 30 M${x0 + 4} 64 L6 70`} stroke="#5a3a20" strokeWidth={6} strokeLinecap="round" />
+      <path d={`M${x0 + 4} 36 L6 30 M${x0 + 4} 64 L6 70`} stroke="#8a6238" strokeWidth={3} strokeLinecap="round" />
+      <path d="M14 31.5 L14 68.5" stroke="#5a3a20" strokeWidth={5} strokeLinecap="round" />
+      {/* axle and the two big wheels */}
+      <rect x={ax - 3} y={14} width={6} height={72} fill="#4a3424" {...thin} />
+      {wheel(16)}
+      {wheel(84)}
+      {/* bed with raised side boards */}
+      <rect x={x0} y={24} width={x1 - x0} height={52} rx={3} fill={shade(wood, -0.3)} {...s} />
+      <rect x={x0 + 6} y={30} width={x1 - x0 - 12} height={40} rx={2} fill={wood} {...thin} />
+      {[40, 50, 60].map((y) => (
+        <line key={y} x1={x0 + 7} y1={y} x2={x1 - 7} y2={y} stroke={OL} strokeOpacity={0.3} strokeWidth={1.2} />
       ))}
-      <path d={`M16 40 l-14 -4 M16 60 l-14 4`} stroke="#6e4826" strokeWidth={5} strokeLinecap="round" />
-      <ellipse cx={W * 0.6} cy={42} rx={16} ry={10} fill="#d9b450" {...thin} />
+      {[x0 + 3, x1 - 3].map((x) => (
+        <rect key={x} x={x - 3} y={22} width={6} height={56} rx={1.5} fill={shade(wood, -0.45)} {...thin} />
+      ))}
+      {/* load: sacks and a heap of straw */}
+      <ellipse cx={x0 + 32} cy={42} rx={15} ry={10} fill="#cdb48a" {...thin} />
+      <path d={`M${x0 + 20} 40 q12 -6 24 0`} stroke="#9c8156" strokeWidth={1.2} fill="none" />
+      <ellipse cx={x0 + 30} cy={60} rx={13} ry={8.5} fill="#bfa478" {...thin} />
+      <ellipse cx={x1 - 34} cy={50} rx={22} ry={15} fill="#d9b450" {...thin} />
+      {Array.from({ length: 9 }, (_, i) => (
+        <line key={i} x1={x1 - 52 + i * 4} y1={44 + (i % 3) * 4} x2={x1 - 46 + i * 4} y2={50 + (i % 2) * 5} stroke="#a8832c" strokeWidth={1.1} />
+      ))}
     </g>
   );
 };
