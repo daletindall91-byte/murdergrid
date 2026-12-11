@@ -1,0 +1,13 @@
+node_modules
+dist
+dist-hosted
+*.log
+android/app/build
+android/local.properties
+*.apk
+*.aab
+*.jks
+android/.gradle
+android/build
+android/capacitor-cordova-android-plugins/build
+.DS_Store
