@@ -311,23 +311,19 @@ export const useGame = create<GameState>()((set, get) => {
         get().toggleNote(cell, s.selected);
         return;
       }
-      // place mode
-      if (s.selected === null) {
-        if (occupant >= 0) set({ selected: occupant });
-        else get().showToast('Choose a character from the case file, then tap a square to place them.');
-        return;
-      }
-      if (occupant === s.selected) {
+      // place mode: tap a person on the map to take them off, tap an empty square to place
+      if (occupant >= 0) {
+        get().unplace(occupant);
         set({ selected: null });
+        get().showToast(`${p.people[occupant].name} taken off the map. Undo puts them back.`);
         return;
       }
-      if (get().place(s.selected, cell)) {
-        // advance selection to the next unplaced person for quick play
-        const st = get();
-        const next = st.placements.findIndex((c, i) => c < 0 && i > (s.selected as number));
-        const any = next >= 0 ? next : st.placements.findIndex((c) => c < 0);
-        set({ selected: any >= 0 ? any : null });
+      if (s.selected === null) {
+        get().showToast('Choose a character from the case file, then tap a square to place them.');
+        return;
       }
+      // placing ends the turn: nobody is picked automatically next
+      if (get().place(s.selected, cell)) set({ selected: null });
     },
 
     toggleCross(cell) {

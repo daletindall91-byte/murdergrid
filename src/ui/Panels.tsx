@@ -267,7 +267,7 @@ export function RulesModal({ onClose }: { onClose: () => void }) {
           <h3>Controls</h3>
           <ul>
             <li>
-              <strong>Place:</strong> tap a portrait, then a square, or drag the portrait onto the map. Drag a token off the map to remove it.
+              <strong>Place:</strong> tap a portrait, then a square, or drag the portrait onto the map. Tap someone on the map to take them off again (or drag them off). Placing someone doesn't pick the next person for you.
             </li>
             <li>
               <strong>Cross out:</strong> use Cross mode, long-press a square, or right-click it.

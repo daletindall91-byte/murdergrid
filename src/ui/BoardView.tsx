@@ -267,7 +267,7 @@ export function BoardView({ settings, expanded, onToggleExpand }: { settings: Se
       setCursor(null);
       // tiny squares on a phone: the first tap previews, a second tap on the same square confirms
       const onScreen = (bw / vbW) * CELL * viewRef.current.z;
-      const willChange = st.mode !== 'inspect' && st.status === 'playing' && !(st.mode === 'place' && st.selected === null) && !(st.mode === 'note' && st.selected === null);
+      const willChange = st.mode !== 'inspect' && st.status === 'playing' && !(st.mode === 'place' && st.selected === null && st.placements.indexOf(cell) < 0) && !(st.mode === 'note' && st.selected === null);
       if (willChange && onScreen < CONFIRM_BELOW_PX && pending !== cell) {
         setPending(cell);
         st.showToast(`Squares are very small at this zoom. Tap R${r + 1} C${c + 1} again to confirm, or zoom in.`);

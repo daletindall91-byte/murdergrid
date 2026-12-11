@@ -36,6 +36,23 @@ describe('game state', async () => {
     expect(useGame.getState().placements[1]).toBe(free[0]);
   });
 
+  it('tap to place, tap again to take off, and never auto-selects the next person', () => {
+    useGame.getState().start(p, { daily: null, tutorial: false, mistakeCheck: false });
+    const free = p.cells.map((c, i) => (c.obj < 0 ? i : -1)).filter((i) => i >= 0);
+    useGame.getState().setMode('place');
+    useGame.getState().select(2);
+    useGame.getState().tapCell(free[3]);
+    expect(useGame.getState().placements[2]).toBe(free[3]);
+    expect(useGame.getState().selected).toBe(null);
+    // tapping the person on the map takes them off, with nothing selected
+    useGame.getState().tapCell(free[3]);
+    expect(useGame.getState().placements[2]).toBe(-1);
+    expect(useGame.getState().selected).toBe(null);
+    // undo brings them back
+    useGame.getState().undo();
+    expect(useGame.getState().placements[2]).toBe(free[3]);
+  });
+
   it('refuses blocked squares', () => {
     const blocked = p.cells.findIndex((c) => c.obj >= 0 && !KINDS[p.objects[c.obj].kind].occupiable);
     if (blocked >= 0) expect(useGame.getState().place(2, blocked)).toBe(false);

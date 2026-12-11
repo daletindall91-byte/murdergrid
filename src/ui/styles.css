@@ -3307,3 +3307,16 @@ body.dyslexic .noir-msg .scrawl {
   border: 1px solid #0006;
   vertical-align: -0.05em;
 }
+
+/* no text selection or callout when tapping and holding on the map, portraits or cards */
+.stage,
+.board-svg,
+.cast-strip,
+.cast-chip,
+.clue-card,
+.card-portrait,
+.toolbar {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
