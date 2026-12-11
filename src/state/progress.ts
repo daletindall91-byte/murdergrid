@@ -11,6 +11,8 @@ export interface Settings {
   showTimer: boolean;
   mistakeCheck: boolean;
   assist: boolean;
+  /** Bumped when a default changes, so saved settings pick up the new default once. */
+  settingsRev: number;
   coords: boolean;
   dyslexic: boolean;
   largeText: boolean;
@@ -31,7 +33,8 @@ export const DEFAULT_SETTINGS: Settings = {
   muted: false,
   showTimer: true,
   mistakeCheck: false,
-  assist: false,
+  assist: true,
+  settingsRev: 1,
   coords: true,
   dyslexic: false,
   largeText: false,
@@ -132,7 +135,14 @@ export function defaultProfile(): Profile {
 }
 
 export function loadSettings(): Settings {
-  return { ...DEFAULT_SETTINGS, ...load<Partial<Settings>>('settings', {}) };
+  const saved = load<Partial<Settings>>('settings', {});
+  const s = { ...DEFAULT_SETTINGS, ...saved };
+  // rev 1: shading eliminated squares became the default, for existing players too (they can still switch it off)
+  if ((saved.settingsRev ?? 0) < 1) {
+    s.assist = true;
+    s.settingsRev = 1;
+  }
+  return s;
 }
 export function saveSettings(s: Settings): void {
   save('settings', s);
