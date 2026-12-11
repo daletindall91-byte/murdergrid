@@ -21,6 +21,9 @@ services:
       - path: /manifest.webmanifest
         name: Cache-Control
         value: no-cache
+      - path: /manifest.webmanifest
+        name: Content-Type
+        value: application/manifest+json
       # Built files have hashed names, so they can be cached for a year.
       - path: /assets/*
         name: Cache-Control
