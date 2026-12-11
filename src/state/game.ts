@@ -58,6 +58,8 @@ export interface GameState {
   accusations: number[];
   daily: string | null;
   tutorial: boolean;
+  /** Motives the player saw recently (free play only), fixed when the case starts so its story never changes. */
+  storyAvoid: string[];
   hlRow: number | null;
   hlCol: number | null;
   hlRoom: number | null;
@@ -70,7 +72,7 @@ export interface GameState {
   inspected: number | null;
   mark: Mark | null;
 
-  start(p: Puzzle, opts: { daily: string | null; tutorial: boolean; mistakeCheck: boolean }): void;
+  start(p: Puzzle, opts: { daily: string | null; tutorial: boolean; mistakeCheck: boolean; storyAvoid?: string[] }): void;
   restore(): boolean;
   clear(): void;
   select(p: number | null): void;
@@ -162,6 +164,7 @@ export const useGame = create<GameState>()((set, get) => {
     accusations: [],
     daily: null,
     tutorial: false,
+    storyAvoid: [],
     hlRow: null,
     hlCol: null,
     hlRoom: null,
@@ -194,6 +197,7 @@ export const useGame = create<GameState>()((set, get) => {
         accusations: [],
         daily: opts.daily,
         tutorial: opts.tutorial,
+        storyAvoid: opts.storyAvoid ?? [],
         hlRow: null,
         hlCol: null,
         hlRoom: null,
@@ -230,6 +234,7 @@ export const useGame = create<GameState>()((set, get) => {
         accusations: saved.accusations ?? [],
         daily: saved.daily ?? null,
         tutorial: saved.tutorial ?? false,
+        storyAvoid: saved.storyAvoid ?? [],
         hlRow: null,
         hlCol: null,
         hlRoom: null,
@@ -544,6 +549,7 @@ useGame.subscribe((s) => {
       accusations: g.accusations,
       daily: g.daily,
       tutorial: g.tutorial,
+      storyAvoid: g.storyAvoid,
       mistakeCheck: g.mistakeCheck,
       checkUsed: g.checkUsed,
       status: g.status,

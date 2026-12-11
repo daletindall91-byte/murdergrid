@@ -76,6 +76,8 @@ export interface HistoryEntry {
   victim: string;
   /** Missing on entries saved before this was tracked: see assistanceOf(). */
   assist?: Assistance;
+  /** The motive in the confession (missing on older entries). */
+  motive?: string;
 }
 
 export interface DiffStats {

@@ -1,3 +1,4 @@
+import { buildConfession } from '../engine/confession';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { audio } from '../audio/audio';
 import { decodeCode, layoutSignature } from '../engine/generator';
@@ -27,7 +28,7 @@ export function App() {
   const [loadInfo, setLoadInfo] = useState<{ difficulty: Difficulty; theme: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [codeError, setCodeError] = useState<string | null>(null);
-  const [solved, setSolved] = useState<{ p: Puzzle; elapsed: number; hints: number; mistakes: number; result: SolveResult | null } | null>(null);
+  const [solved, setSolved] = useState<{ p: Puzzle; elapsed: number; hints: number; mistakes: number; result: SolveResult | null; storyAvoid: string[] } | null>(null);
   const [saved, setSaved] = useState(savedGameSummary);
   const puzzle = useGame((s) => s.puzzle);
   const loadToken = useRef(0);
@@ -92,7 +93,7 @@ export function App() {
 
   // ------------------------------------------------------------ starting cases
   const begin = useCallback(
-    (p: Puzzle, opts: { daily: string | null; tutorial: boolean }) => {
+    (p: Puzzle, opts: { daily: string | null; tutorial: boolean; storyAvoid?: string[] }) => {
       useGame.getState().start(p, { ...opts, mistakeCheck: settings.mistakeCheck });
       setProfile((pr) => {
         const next = { ...pr };
@@ -109,7 +110,7 @@ export function App() {
     [settings.mistakeCheck],
   );
 
-  const load = useCallback(async (difficulty: Difficulty, theme: string, make: () => Promise<Puzzle>, opts: { daily: string | null; tutorial: boolean }) => {
+  const load = useCallback(async (difficulty: Difficulty, theme: string, make: () => Promise<Puzzle>, opts: { daily: string | null; tutorial: boolean; storyAvoid?: string[] }) => {
     const token = ++loadToken.current;
     setLoadInfo({ difficulty, theme });
     setError(null);
@@ -145,7 +146,8 @@ export function App() {
           }
           return freshCase(d, themeChoice, profile.recentFp, profile.recentLayouts, recentThemes);
         },
-        { daily: null, tutorial },
+        // free play: steer the story away from motives seen in the last few cases
+        { daily: null, tutorial, storyAvoid: profile.history.slice(0, 12).flatMap((h) => (h.motive ? [h.motive] : [])) },
       );
     },
     [load, profile],
@@ -199,9 +201,11 @@ export function App() {
       assist: g.tutorial ? 'tutorial' : g.hintsUsed > 0 ? 'hinted' : g.checkUsed ? 'checked' : 'unassisted',
       murderer: p.people[p.murderer].name,
       victim: p.people[p.victim].name,
+      motive: buildConfession(p, false, g.storyAvoid).motive,
     });
+    const storyAvoid = g.storyAvoid;
     setProfile(next);
-    setSolved({ p, elapsed: g.elapsed, hints: g.hintsUsed, mistakes: g.mistakes, result });
+    setSolved({ p, elapsed: g.elapsed, hints: g.hintsUsed, mistakes: g.mistakes, result, storyAvoid });
     setSaved(null);
     setScreen('solved');
   }, [profile]);
@@ -344,6 +348,7 @@ export function App() {
           result={solved.result}
           reduceMotion={settings.reduceMotion}
           gruesome={settings.gruesome}
+          storyAvoid={solved.storyAvoid}
           onNext={() => startNew(solved.p.difficulty, settings.lastTheme)}
           onMenu={toMenu}
           onShare={() => setModal('share')}

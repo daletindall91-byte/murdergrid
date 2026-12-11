@@ -21,12 +21,14 @@ interface Props {
   result: SolveResult | null;
   reduceMotion: boolean;
   gruesome: boolean;
+  /** Recent motives to steer away from (free play). */
+  storyAvoid?: string[];
   onNext: () => void;
   onMenu: () => void;
   onShare: () => void;
 }
 
-export function Solved({ puzzle: p, elapsed, hints, mistakes, result, reduceMotion, gruesome, onNext, onMenu, onShare }: Props) {
+export function Solved({ puzzle: p, elapsed, hints, mistakes, result, reduceMotion, gruesome, storyAvoid = [], onNext, onMenu, onShare }: Props) {
   // -1 the scene of the crime (who shared the victim's room) and an optional replay,
   // 0 eyebrow, 1 portrait, 2 the confession (stays until the player closes it), 3 results
   const [phase, setPhase] = useState(-1);
@@ -35,7 +37,7 @@ export function Solved({ puzzle: p, elapsed, hints, mistakes, result, reduceMoti
   const v = p.people[p.victim];
   const th = getTheme(p.theme);
   const vRoom = p.rooms[p.cells[p.solution[p.victim]].room];
-  const confession = useMemo(() => buildConfession(p, gruesome), [p, gruesome]);
+  const confession = useMemo(() => buildConfession(p, gruesome, storyAvoid), [p, gruesome, storyAvoid]);
   const steps = useMemo(() => caseExplanation(p), [p]);
 
   const started = phase >= 0;
