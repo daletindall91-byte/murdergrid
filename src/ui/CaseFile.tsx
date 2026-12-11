@@ -1,3 +1,4 @@
+import { SceneReport } from './Noir';
 import { useEffect, useRef, useState, type JSX } from 'react';
 import { besideRule, cardSegs, noteSegs, WINDOW_RULE, type Seg } from '../engine/clues';
 import { theme as getTheme } from '../engine/themes';
@@ -48,7 +49,7 @@ export function Segs({ segs, interactive = false }: { segs: Seg[]; interactive?:
 
 export type Tab = 'suspects' | 'rooms' | 'notebook' | 'briefing';
 
-export function CaseFile({ focusPerson, forceTab }: { focusPerson: number | null; forceTab?: { tab: Tab; n: number } | null }) {
+export function CaseFile({ focusPerson, forceTab, graphic = true }: { focusPerson: number | null; forceTab?: { tab: Tab; n: number } | null; graphic?: boolean }) {
   const [tab, setTab] = useState<Tab>('suspects');
   useEffect(() => {
     if (forceTab) setTab(forceTab.tab);
@@ -85,7 +86,7 @@ export function CaseFile({ focusPerson, forceTab }: { focusPerson: number | null
         {tab === 'suspects' && <Evidence focusPerson={focusPerson} />}
         {tab === 'rooms' && <Rooms />}
         {tab === 'notebook' && <Notebook />}
-        {tab === 'briefing' && <Briefing />}
+        {tab === 'briefing' && <Briefing graphic={graphic} />}
       </div>
     </section>
   );
@@ -241,7 +242,7 @@ function Notebook() {
   );
 }
 
-function Briefing() {
+function Briefing({ graphic }: { graphic: boolean }) {
   const p = useGame((s) => s.puzzle)!;
   const th = getTheme(p.theme);
   const v = p.people[p.victim];
@@ -257,9 +258,7 @@ function Briefing() {
       </div>
       <p>{p.story.intro}</p>
       <p>{p.story.discovery}</p>
-      <p className="brief-facts">
-        <strong>Alibis may be lies, but the evidence cards are not.</strong> Every card has been checked and is a verified fact.
-      </p>
+      <SceneReport p={p} graphic={graphic} />
       <p className="muted">Place everyone on the map using the evidence. The victim shared their room with exactly one other person. That person is the murderer.</p>
     </div>
   );

@@ -57,7 +57,7 @@ export function SettingsModal({ settings, update, onClose, onResetProgress, inGa
           <Toggle label="Mistake checking" desc="Flags any placement that contradicts the hidden solution. Each flagged placement counts as a mistake." on={settings.mistakeCheck} set={(v) => update({ mistakeCheck: v })} />
           <Toggle label="Assistance: shade eliminated squares" desc="Automatically shades every row and column already taken by a placed character." on={settings.assist} set={(v) => update({ assist: v })} />
           <Toggle label="Row & column numbers" on={settings.coords} set={(v) => update({ coords: v })} />
-          <Toggle label="Gruesome confessions" desc="Graphic, bloody detail about how each victim died. Turn off for milder, non-graphic stories." on={settings.gruesome} set={(v) => update({ gruesome: v })} />
+          <Toggle label="Graphic content" desc="Gore, blood on the map, swearing and disturbing detail in scenes, statements and confessions. Turn off for milder wording. The stories stay adult either way." on={settings.gruesome} set={(v) => update({ gruesome: v })} />
         </section>
         <section>
           <h3>Accessibility</h3>

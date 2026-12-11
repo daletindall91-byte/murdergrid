@@ -1,3 +1,4 @@
+import { EndingReport, endingLines } from './Noir';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Portrait } from '../art/portrait';
 import { audio } from '../audio/audio';
@@ -102,6 +103,7 @@ export function Solved({ puzzle: p, elapsed, hints, mistakes, result, reduceMoti
                 ...confession.paragraphs.map((text) => ({ who: 'narrator' as const, text })),
                 { who: 'narrator', text: `${m.name} had one last thing to say.` },
                 { who: 'character', pronoun: m.look.feminine ? 'she' : 'he', text: confession.quote },
+                ...endingLines(p, gruesome).map((text) => ({ who: 'narrator' as const, text })),
               ]}
             />
             {confession.paragraphs.map((t, i) => (
@@ -111,6 +113,7 @@ export function Solved({ puzzle: p, elapsed, hints, mistakes, result, reduceMoti
               “{confession.quote}”
               <cite>{m.name}, under arrest</cite>
             </blockquote>
+            <EndingReport p={p} graphic={gruesome} />
             <button
               className="btn primary wide"
               onClick={() => {

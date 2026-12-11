@@ -2,6 +2,7 @@
 // and what gave the killer away. Built from the solved puzzle with its own
 // seeded RNG, so it never changes the puzzle itself and is the same every
 // time the same case is solved.
+import { soften } from './soften';
 import { obj, poss } from './clues';
 import { Rng } from './rng';
 import { AFTERMATH, APPROACHES, ATMOSPHERE, HERRINGS, MOTIVES, SLIPS, WITNESS, type Motive } from './stories';
@@ -204,14 +205,41 @@ export function motivesFor(theme: string): Motive[] {
  * player saw recently: in free play the game passes them so the same motive doesn't come
  * round again too soon (still fixed for that play-through, because the list is saved with it).
  */
-export function buildConfession(p: Puzzle, gruesome = true, avoid: readonly string[] = []): Confession {
+function storyRng(p: Puzzle): Rng {
   let h = 0x0c0ffee;
   for (const ch of p.theme) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0;
-  const rng = new Rng((p.seed ^ h) >>> 0);
+  return new Rng((p.seed ^ h) >>> 0);
+}
+const pickWeapon = (p: Puzzle, rng: Rng) => rng.pick([...(WEAPONS[p.theme] ?? []), ...(WEAPONS[p.theme] ?? []), ...COMMON]);
+
+export type WeaponKind = 'poison' | 'strangled' | 'shot' | 'cold' | 'fall' | 'blade' | 'blunt';
+/** How this case's victim died, in broad terms: the same weapon the confession names. */
+export function caseWeapon(p: Puzzle): { name: string; kind: WeaponKind } {
+  const w = pickWeapon(p, storyRng(p));
+  const n = w.name;
+  const kind: WeaponKind = /draught|arsenic|poison|venom|dates|strychnine|laudanum|foxglove|pills|cyanide|pufferfish|medication|hemlock/i.test(n)
+    ? 'poison'
+    : /cord|lasso|bell rope|tie/i.test(n)
+      ? 'strangled'
+      : /crossbow|colt|shotgun/i.test(n)
+        ? 'shot'
+        : /heater|cold store|airlock/i.test(n)
+          ? 'cold'
+          : /shove/i.test(n)
+            ? 'fall'
+            : /opener|cutlass|dagger|pitchfork|axe/i.test(n)
+              ? 'blade'
+              : 'blunt';
+  return { name: n, kind };
+}
+
+export function buildConfession(p: Puzzle, gruesome = true, avoid: readonly string[] = []): Confession {
+  const rng = storyRng(p);
+  const tidy = gruesome ? (s: string) => s : soften;
   const m = p.people[p.murderer];
   const v = p.people[p.victim];
   const room = p.rooms[p.cells[p.solution[p.victim]].room].name;
-  const weapon = rng.pick([...(WEAPONS[p.theme] ?? []), ...(WEAPONS[p.theme] ?? []), ...COMMON]);
+  const weapon = pickWeapon(p, rng);
   const pool = motivesFor(p.theme);
   const fresh = pool.filter((mo) => !avoid.includes(mo.short));
   const motive = rng.pick(fresh.length ? fresh : pool);
@@ -244,8 +272,8 @@ export function buildConfession(p: Puzzle, gruesome = true, avoid: readonly stri
     weapon: weapon.name,
     weaponFound: weapon.found,
     motive: motive.short,
-    paragraphs: [fill(opening + past), fill(spark) + ' ' + night, after],
+    paragraphs: [fill(opening + past), fill(spark) + ' ' + night, after].map(tidy),
     // what the killer says comes from this case's own motive and weapon
-    quote: fill(rng.pick([...motive.quotes, ...(weaponQuote ? [weaponQuote, weaponQuote] : [])])),
+    quote: tidy(fill(rng.pick([...motive.quotes, ...(weaponQuote ? [weaponQuote, weaponQuote] : [])]))),
   };
 }

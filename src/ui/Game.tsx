@@ -1,3 +1,4 @@
+import { SceneReport, sceneLines } from './Noir';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Portrait } from '../art/portrait';
 import { audio } from '../audio/audio';
@@ -143,12 +144,12 @@ export function Game({ settings, paused, onMenu, onSettings, onRules, onShare, o
           </div>
           <CastStrip tutorial={tutorial} />
           <Toolbar onAccuse={() => setAccusing(true)} expanded={expanded} evidenceOpen={evidenceOpen} onToggleEvidence={() => setEvidenceOpen(!evidenceOpen)} />
-          <CaseFile focusPerson={useGame.getState().hint?.hint.clueOf ?? null} forceTab={forceTab} />
+          <CaseFile focusPerson={useGame.getState().hint?.hint.clueOf ?? null} forceTab={forceTab} graphic={settings.gruesome} />
         </div>
       </div>
       <DragGhost />
       <Toast />
-      {briefing && <BriefingModal onClose={() => setBriefing(false)} />}
+      {briefing && <BriefingModal graphic={settings.gruesome} onClose={() => setBriefing(false)} />}
       {accusing && <AccuseModal onClose={() => setAccusing(false)} />}
     </div>
   );
@@ -457,7 +458,7 @@ function Toast() {
   );
 }
 
-function BriefingModal({ onClose }: { onClose: () => void }) {
+function BriefingModal({ onClose, graphic }: { onClose: () => void; graphic: boolean }) {
   const p = useGame((s) => s.puzzle)!;
   const th = getTheme(p.theme);
   const v = p.people[p.victim];
@@ -476,12 +477,10 @@ function BriefingModal({ onClose }: { onClose: () => void }) {
             <div className="muted">{v.role}</div>
           </div>
         </div>
-        <ReadAloud label="Read the case to me" lines={[{ who: 'narrator', text: p.story.title + '.' }, { who: 'narrator', text: p.story.intro }, { who: 'narrator', text: p.story.discovery }]} />
+        <ReadAloud label="Read the case to me" lines={[{ who: 'narrator', text: p.story.title + '.' }, { who: 'narrator', text: p.story.intro }, { who: 'narrator', text: p.story.discovery }, ...sceneLines(p, graphic).map((text) => ({ who: 'narrator' as const, text }))]} />
         <p>{p.story.intro}</p>
         <p>{p.story.discovery}</p>
-        <p className="brief-facts">
-          <strong>Alibis may be lies, but the evidence cards are not.</strong> Every card has been checked and is a verified fact.
-        </p>
+        <SceneReport p={p} graphic={graphic} statements="closed" />
         <div className="brief-meta">
           <span>
             <Icon name="place" size={16} /> {p.people.length} people

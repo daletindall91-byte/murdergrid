@@ -270,6 +270,8 @@ export function App() {
     }
   })();
 
+  if (!settings.adult) return <AgeGate onAccept={() => update({ adult: true })} />;
+
   return (
     <div className="app">
       {screen === 'menu' && (
@@ -355,6 +357,33 @@ export function App() {
         />
       )}
       {modalEl}
+    </div>
+  );
+}
+
+/** Shown once, before the first visit. The answer is remembered with the other settings. */
+function AgeGate({ onAccept }: { onAccept: () => void }) {
+  const [declined, setDeclined] = useState(false);
+  return (
+    <div className="age-gate" role="dialog" aria-modal="true" aria-labelledby="age-title">
+      <div className="age-card">
+        <div className="age-badge" aria-hidden="true">18+</div>
+        <h2 id="age-title">MurderGrid is for adults</h2>
+        {declined ? (
+          <p>Sorry, MurderGrid is only for players aged 18 and over. Come back when you are.</p>
+        ) : (
+          <>
+            <p>These cases contain graphic violence and gore, disturbing crime scenes, strong language, sexual themes, drug and alcohol abuse, and suicide.</p>
+            <p>You can tone down the gore and swearing at any time in Settings, but the stories stay adult.</p>
+            <button className="btn primary wide" onClick={onAccept} autoFocus>
+              I'm 18 or over. Enter
+            </button>
+            <button className="btn ghost wide" onClick={() => setDeclined(true)}>
+              I'm under 18
+            </button>
+          </>
+        )}
+      </div>
     </div>
   );
 }

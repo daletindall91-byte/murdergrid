@@ -1,3 +1,4 @@
+import { DARK_MOTIVES } from './stories-dark';
 // Story text for the confession shown when a case is solved.
 //
 // Placeholders (filled in by confession.ts):
@@ -660,3 +661,6 @@ export const SLIPS = [
   "{m} almost got away with it. Almost. But once the others were placed, the {room} held {v} and {m} and nobody else.",
   "Nobody saw {m} do it. Nobody needed to. When all the evidence was laid out, only one person could have been with {v} at the end, and it was {m}.",
 ];
+
+// adult motives (stories-dark.ts) join the general pool
+MOTIVES.push(...DARK_MOTIVES);

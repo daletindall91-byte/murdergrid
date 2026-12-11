@@ -1,3 +1,4 @@
+import { bloodDecals } from '../art/blood';
 import { drawObject } from '../art/traced';
 import { Fragment, memo, useMemo, type JSX } from 'react';
 import { ART, FABRICS } from '../art/objects';
@@ -134,9 +135,10 @@ interface StaticProps {
   showCoords: boolean;
   highContrast: boolean;
   showLabels: boolean;
+  graphic: boolean;
 }
 
-const StaticLayer = memo(function StaticLayer({ puzzle: p, labelUnits, showCoords, highContrast, showLabels }: StaticProps) {
+const StaticLayer = memo(function StaticLayer({ puzzle: p, labelUnits, showCoords, highContrast, showLabels, graphic }: StaticProps) {
   const th = getTheme(p.theme);
   const W = p.cols * CELL,
     H = p.rows * CELL;
@@ -166,6 +168,10 @@ const StaticLayer = memo(function StaticLayer({ puzzle: p, labelUnits, showCoord
   return (
     <g>
       <defs>
+        <radialGradient id={`${pid}-vig`} cx="50%" cy="50%" r="75%">
+          <stop offset="55%" stopColor="#000" stopOpacity={0} />
+          <stop offset="100%" stopColor="#000" stopOpacity={highContrast ? 0 : 0.5} />
+        </radialGradient>
         {p.rooms.map((r) => (
           <Fragment key={r.id}>{(FLOORS[r.floor] ?? FLOORS.wood)(`${pid}-fl${r.id}`, r.tint)}</Fragment>
         ))}
@@ -223,6 +229,8 @@ const StaticLayer = memo(function StaticLayer({ puzzle: p, labelUnits, showCoord
             {floorDetails(r.floor, r.tint, r.cells, p.cols, r.id * 31 + p.seed % 997)}
           </g>
         ))}
+        {/* bloodstains: atmosphere only, placed from the layout and never from the solution */}
+        {graphic && <g pointerEvents="none">{bloodDecals(p)}</g>}
         {/* grid */}
         <path
           d={Array.from({ length: p.cols - 1 }, (_, c) => `M${(c + 1) * CELL} 0V${H}`).join('') + Array.from({ length: p.rows - 1 }, (_, r) => `M0 ${(r + 1) * CELL}H${W}`).join('')}
@@ -244,6 +252,8 @@ const StaticLayer = memo(function StaticLayer({ puzzle: p, labelUnits, showCoord
           );
         })}
         {objs}
+        {/* low, ominous lighting at the edges */}
+        <rect x={0} y={0} width={W} height={H} fill={`url(#${pid}-vig)`} pointerEvents="none" />
       </g>
       {/* walls */}
       <g filter={`url(#${pid}-ink)`}>
@@ -332,6 +342,7 @@ export interface BoardProps {
   assist: boolean;
   showCoords: boolean;
   highContrast: boolean;
+  graphic?: boolean;
   cellPx: number;
   dragging: number | null;
   reveal?: boolean;
@@ -394,7 +405,7 @@ function penCross(x: number, y: number, i: number): string {
 }
 
 export function Board(props: BoardProps) {
-  const { puzzle: p, state, selected, cursor, hlRow, hlCol, hlRoom, hintCells, wrongPeople, assist, showCoords, highContrast, cellPx, dragging, mark, cands = [], inspect = null, pending = null, showLabels = true } = props;
+  const { puzzle: p, state, selected, cursor, hlRow, hlCol, hlRoom, hintCells, wrongPeople, assist, showCoords, highContrast, cellPx, dragging, mark, cands = [], inspect = null, pending = null, showLabels = true, graphic = false } = props;
   const W = p.cols * CELL,
     H = p.rows * CELL;
   const labelUnits = Math.round(Math.min(30, Math.max(17, (11.5 * CELL) / Math.max(cellPx, 1))));
@@ -476,7 +487,7 @@ export function Board(props: BoardProps) {
           <line x1={0} y1={0} x2={0} y2={18} stroke="#f6efdc" strokeOpacity={0.35} strokeWidth={3} />
         </pattern>
       </defs>
-      <StaticLayer puzzle={p} labelUnits={labelUnits} showCoords={showCoords} highContrast={highContrast} showLabels={showLabels} />
+      <StaticLayer puzzle={p} labelUnits={labelUnits} showCoords={showCoords} highContrast={highContrast} showLabels={showLabels} graphic={graphic} />
       {hlRoom !== null && (
         <g pointerEvents="none">
           <path d={p.rooms.filter((r) => r.id !== hlRoom).map((r) => roomPath(p, r.id)).join('')} fill="#000" opacity={0.45} />

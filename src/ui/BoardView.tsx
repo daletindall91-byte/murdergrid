@@ -407,6 +407,7 @@ export function BoardView({ settings, expanded, onToggleExpand }: { settings: Se
             assist={settings.assist}
             showCoords={settings.coords}
             highContrast={settings.highContrast}
+            graphic={settings.gruesome}
             cellPx={cellPx}
             dragging={drag.fromBoard ? drag.person : null}
             mark={mark}

@@ -16,8 +16,10 @@ export interface Settings {
   largeText: boolean;
   highContrast: boolean;
   reduceMotion: boolean;
-  /** Graphic detail in the solved-case confession. */
+  /** Graphic content: gore, profanity and blood on the map. Off gives milder wording. */
   gruesome: boolean;
+  /** The player has confirmed they are 18 or over. */
+  adult: boolean;
   tutorialOffered: boolean;
   lastDifficulty: Difficulty;
   lastTheme: string; // 'random' or theme id
@@ -36,6 +38,7 @@ export const DEFAULT_SETTINGS: Settings = {
   highContrast: false,
   reduceMotion: false,
   gruesome: true,
+  adult: false,
   tutorialOffered: false,
   lastDifficulty: 'beginner',
   lastTheme: 'random',
