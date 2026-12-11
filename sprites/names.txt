@@ -1,0 +1,79 @@
+Left to right, top to bottom.
+
+furniture-1  #1: chair
+furniture-1  #2: armchair
+furniture-1  #3: stool
+furniture-1  #4: bench
+furniture-1  #5: sofa
+furniture-1  #6: bed
+furniture-1  #7: bunk
+furniture-1  #8: horse
+furniture-1  #9: camel
+furniture-1  #10: throne
+furniture-1  #11: hammock
+furniture-1  #12: deck chair
+furniture-1  #13: rug
+furniture-1  #14: cushion
+furniture-1  #15: dining couch
+furniture-1  #16: swivel chair
+furniture-1  #17: bar stool
+furniture-1  #18: rowboat
+furniture-1  #19: sled
+furniture-1  #20: snowmobile
+furniture-2  #1: pew
+furniture-2  #2: hay bale
+furniture-2  #3: cart
+furniture-2  #4: table
+furniture-2  #5: long table
+furniture-2  #6: desk
+furniture-2  #7: bookshelf
+furniture-2  #8: piano
+furniture-2  #9: fireplace
+furniture-2  #10: wardrobe
+furniture-2  #11: potted plant
+furniture-2  #12: tree
+furniture-2  #13: palm tree
+furniture-2  #14: pine tree
+furniture-2  #15: shrub
+furniture-2  #16: rock
+furniture-2  #17: crate
+furniture-2  #18: barrel
+furniture-2  #19: cannon
+furniture-2  #20: ship's wheel
+furniture-3  #1: treasure chest
+furniture-3  #2: statue
+furniture-3  #3: column
+furniture-3  #4: fountain
+furniture-3  #5: stove
+furniture-3  #6: bathtub
+furniture-3  #7: sarcophagus
+furniture-3  #8: altar
+furniture-3  #9: brazier
+furniture-3  #10: campfire
+furniture-3  #11: well
+furniture-3  #12: haystack
+furniture-3  #13: slot machine
+furniture-3  #14: roulette table
+furniture-3  #15: card table
+furniture-3  #16: bar counter
+furniture-3  #17: console
+furniture-3  #18: server rack
+furniture-3  #19: lifeboat
+furniture-3  #20: pool
+furniture-4  #1: grandfather clock
+furniture-4  #2: suit of armour
+furniture-4  #3: candelabra
+furniture-4  #4: gravestone
+furniture-4  #5: coffin
+furniture-4  #6: telescope
+furniture-4  #7: urn
+furniture-4  #8: obelisk
+furniture-4  #9: anvil
+furniture-4  #10: cauldron
+furniture-4  #11: generator
+furniture-4  #12: luggage trolley
+furniture-4  #13: floor lamp
+furniture-4  #14: tent
+furniture-4  #15: satellite dish
+furniture-4  #16: hydroponic pod
+furniture-4  #17: cactus
