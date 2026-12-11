@@ -1,3 +1,5 @@
+import { buildModel } from './model';
+import { initialDomains } from './solver';
 import type { Puzzle } from './types';
 
 /**
@@ -79,13 +81,20 @@ export function homes(p: Puzzle): Homes {
   const hit = cache.get(p);
   if (hit) return hit;
   const table = HOMES[p.theme] ?? {};
+  // Squares each person's own evidence allows. Built from the clue cards only,
+  // which everyone can read, never from the hidden solution. A room is only
+  // given to someone if their evidence leaves them at least one square in it,
+  // so a colour can never seem to contradict a card (Richard on the bench but
+  // "owning" a watchtower with no bench in it).
+  const doms = initialDomains(buildModel(p));
+  const fits = (k: number, roomId: number) => doms[k].some((c) => p.cells[c].room === roomId);
   const roomOwner = p.rooms.map(() => -1);
   const home = p.people.map(() => -1);
   const colour: (RoomColour | null)[] = p.people.map(() => null);
   p.people.forEach((pr, k) => {
     if (pr.victim) return;
     for (const type of table[pr.role] ?? []) {
-      const room = p.rooms.find((r) => r.type === type && roomOwner[r.id] === -1);
+      const room = p.rooms.find((r) => r.type === type && roomOwner[r.id] === -1 && fits(k, r.id));
       if (room) {
         roomOwner[room.id] = k;
         home[k] = room.id;

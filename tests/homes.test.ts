@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { generate } from '../src/engine/generator';
 import { HOMES, homes, OWNER_COLOURS } from '../src/engine/homes';
 import { THEMES } from '../src/engine/themes';
+import { buildModel, unaryHolds } from '../src/engine/model';
 
 describe('room owners', () => {
   it('only names jobs and rooms that exist in each setting', () => {
@@ -45,4 +46,23 @@ describe('room owners', () => {
     expect(owned).toBeGreaterThan(50);
     expect(plain).toBeGreaterThan(20);
   });
+
+  it("never gives someone a room their own evidence rules out", () => {
+    let checked = 0;
+    for (const t of THEMES) {
+      for (let s = 0; s < 8; s++) {
+        const p = generate({ difficulty: (['easy', 'medium', 'hard'] as const)[s % 3], theme: t.id, seed: 31337 + s });
+        const m = buildModel(p);
+        const h = homes(p);
+        h.home.forEach((room, k) => {
+          if (room < 0) return;
+          const own = p.cards[k].atoms.filter((a) => 'p' in a && a.p === k && !('q' in a));
+          const ok = p.rooms[room].cells.some((c) => m.free[c] && own.every((a) => unaryHolds(m, a, c)));
+          expect(ok, `${t.id} ${p.code}: ${p.people[k].name} in ${p.rooms[room].name}`).toBe(true);
+          checked++;
+        });
+      }
+    }
+    expect(checked).toBeGreaterThan(100);
+  }, 300000);
 });
